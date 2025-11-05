@@ -2,6 +2,32 @@
 
 A standalone HTML application for searching PC components and checking hardware compatibility.
 
+🔗 **Live Demo**: [https://rae-hugo-kim.github.io/pc-hardware-checker/](https://rae-hugo-kim.github.io/pc-hardware-checker/)
+
+## 📦 Version Management
+
+This project uses Git branches to manage multiple versions:
+
+- **`main`**: Production deployment (currently v0.1, will be updated to deploy chosen version)
+- **`develop`**: Integration branch for all development work
+- **`feature/v0.2`**: Version 0.2 development with enhanced features
+- **Tag `v0.1`**: Initial release version
+
+### Branch Strategy
+
+```
+main (production)
+ └─ develop (integration)
+     ├─ feature/v0.2 (new features)
+     ├─ feature/v0.3 (future)
+     └─ ...
+```
+
+### Shared Components
+
+- **`data/components.js`**: Shared component database used across all versions
+- Add/update components here to reflect changes in all versions
+
 ## 🚀 Quick Start
 
 **Just open the HTML file in any browser - no installation required!**
@@ -25,13 +51,31 @@ explorer.exe pc-builder.html
 
 ## ✨ Features
 
-### Search Components
+### Version 0.2 (feature/v0.2 branch)
+**Enhanced User Experience:**
+- **Use Case Selection**: Start with your purpose (Gaming/Video Editing/Office)
+- **Application Selection**: Choose specific games or software for tailored recommendations
+- **Dropdown Component Selection**: Easy-to-use dropdown menus for each component
+- **Real-time Compatibility Badges**: Instant feedback on component compatibility
+- **Motherboard Layout Visualization**: See motherboard form factor and layout
+- **Component Summary Table**: Track all selected components and total cost
+- **Separated Database Page**: Browse all components independently
+
+**Enhanced Compatibility Checks:**
+- ✅ VRM quality validation for high-end CPUs
+- ✅ Radiator mounting positions for liquid coolers
+- ✅ Form factor compatibility (ATX/Micro-ATX/Mini-ITX)
+- ✅ PSU wattage recommendations with headroom calculation
+- ✅ Live compatibility feedback during component selection
+
+### Version 0.1 (v0.1 tag - initial release)
+**Classic Search & Build:**
 - **Keyword Search**: Search by name or brand (e.g., "RTX 4090", "AMD")
 - **Component Type**: Filter by CPU, GPU, RAM, Motherboard, etc.
 - **Brand Search**: Find all components from specific manufacturers
 - **Price Range**: Filter by budget ($min - $max)
 
-### Build Your PC
+**Build Your PC:**
 - Add components to your build
 - Automatic compatibility checking
 - Real-time cost calculation
@@ -134,7 +178,46 @@ Each component includes:
 
 ## 🔄 Updates
 
-To add more components, edit the `components` array in the JavaScript section of the HTML file.
+### Adding Components
+Edit `data/components.js` to add or update components. Changes will reflect across all versions.
+
+### Development Workflow
+1. **Create a feature branch** from `develop`:
+   ```bash
+   git checkout develop
+   git checkout -b feature/v0.x
+   ```
+
+2. **Develop and test** your changes locally
+
+3. **Commit your changes**:
+   ```bash
+   git add .
+   git commit -m "Feature: description"
+   ```
+
+4. **Merge to develop** when ready:
+   ```bash
+   git checkout develop
+   git merge feature/v0.x
+   ```
+
+5. **Deploy chosen version to main**:
+   ```bash
+   git checkout main
+   git merge develop  # or merge specific feature branch
+   git push origin main
+   ```
+
+### Deploying to GitHub Pages
+The `main` branch is automatically deployed to GitHub Pages at:
+https://rae-hugo-kim.github.io/pc-hardware-checker/
+
+To deploy a specific version:
+1. Checkout the version branch
+2. Merge into `main`
+3. Push to GitHub
+4. GitHub Pages will auto-deploy within 1-2 minutes
 
 ## 📝 License
 
