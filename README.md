@@ -2,13 +2,16 @@
 
 A standalone HTML application for searching PC components and checking hardware compatibility.
 
-🔗 **Live Demo**: [https://rae-hugo-kim.github.io/pc-hardware-checker/](https://rae-hugo-kim.github.io/pc-hardware-checker/)
+🔗 **Live Demos**:
+- **v0.1 (Stable)**: [https://rae-hugo-kim.github.io/pc-hardware-checker/](https://rae-hugo-kim.github.io/pc-hardware-checker/)
+- **v0.2 (Test)**: Configure GitHub Pages to deploy from `test` branch
 
 ## 📦 Version Management
 
 This project uses Git branches to manage multiple versions:
 
-- **`main`**: Production deployment (currently v0.1, will be updated to deploy chosen version)
+- **`main`**: Production deployment (v0.1 - stable version)
+- **`test`**: Test deployment (v0.2 - new features)
 - **`develop`**: Integration branch for all development work
 - **`feature/v0.2`**: Version 0.2 development with enhanced features
 - **Tag `v0.1`**: Initial release version
@@ -16,11 +19,13 @@ This project uses Git branches to manage multiple versions:
 ### Branch Strategy
 
 ```
-main (production)
- └─ develop (integration)
-     ├─ feature/v0.2 (new features)
-     ├─ feature/v0.3 (future)
-     └─ ...
+main (production v0.1)
+ │
+test (testing v0.2) ← GitHub Pages can deploy this
+ │
+develop (integration)
+ └─ feature/v0.2 (completed)
+ └─ feature/v0.3 (future)
 ```
 
 ### Shared Components
@@ -210,14 +215,29 @@ Edit `data/components.js` to add or update components. Changes will reflect acro
    ```
 
 ### Deploying to GitHub Pages
-The `main` branch is automatically deployed to GitHub Pages at:
-https://rae-hugo-kim.github.io/pc-hardware-checker/
 
-To deploy a specific version:
-1. Checkout the version branch
-2. Merge into `main`
-3. Push to GitHub
-4. GitHub Pages will auto-deploy within 1-2 minutes
+**Current Deployments:**
+- **Production (v0.1)**: `main` branch → https://rae-hugo-kim.github.io/pc-hardware-checker/
+- **Testing (v0.2)**: `test` branch → Configure in GitHub Pages settings
+
+**To enable v0.2 test deployment:**
+1. Go to GitHub repo → Settings → Pages
+2. Under "Build and deployment" → Source: Deploy from a branch
+3. Select branch: `test` and folder: `/ (root)`
+4. Click Save
+5. GitHub will deploy v0.2 to the same URL (or you can use GitHub Actions for multiple deployments)
+
+**Note**: GitHub Pages typically deploys from one branch at a time. To test v0.2:
+- Option 1: Temporarily switch Pages to deploy from `test` branch
+- Option 2: Use different repositories for different versions
+- Option 3: Keep both branches and switch Pages deployment source as needed
+
+**To promote v0.2 to production:**
+```bash
+git checkout main
+git merge test
+git push origin main
+```
 
 ## 📝 License
 
