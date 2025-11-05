@@ -569,45 +569,12 @@
         </div>
     </main>
 
+    <!-- Load shared component database -->
+    <script src="data/components.js"></script>
+
     <script>
-        // Component Database
-        const components = [
-            {type:"CPU",brand:"AMD",name:"Ryzen 9 7950X",price:549.99,socket:"AM5",cores:16,threads:32,tdp:170},
-            {type:"CPU",brand:"AMD",name:"Ryzen 7 7800X3D",price:399.99,socket:"AM5",cores:8,threads:16,tdp:120},
-            {type:"CPU",brand:"AMD",name:"Ryzen 5 7600X",price:229.99,socket:"AM5",cores:6,threads:12,tdp:105},
-            {type:"CPU",brand:"AMD",name:"Ryzen 9 5950X",price:449.99,socket:"AM4",cores:16,threads:32,tdp:105},
-            {type:"CPU",brand:"Intel",name:"Core i9-13900K",price:589.99,socket:"LGA1700",cores:24,threads:32,tdp:125},
-            {type:"CPU",brand:"Intel",name:"Core i7-13700K",price:409.99,socket:"LGA1700",cores:16,threads:24,tdp:125},
-            {type:"CPU",brand:"Intel",name:"Core i5-13600K",price:319.99,socket:"LGA1700",cores:14,threads:20,tdp:125},
-            {type:"Motherboard",brand:"ASUS",name:"ROG Strix X670E-E",price:499.99,socket:"AM5",chipset:"X670",ramType:"DDR5",formFactor:"ATX"},
-            {type:"Motherboard",brand:"MSI",name:"MAG B650 TOMAHAWK",price:249.99,socket:"AM5",chipset:"B650",ramType:"DDR5",formFactor:"ATX"},
-            {type:"Motherboard",brand:"ASUS",name:"TUF Gaming X570-Plus",price:219.99,socket:"AM4",chipset:"X570",ramType:"DDR4",formFactor:"ATX"},
-            {type:"Motherboard",brand:"ASUS",name:"ROG Maximus Z790 Hero",price:629.99,socket:"LGA1700",chipset:"Z790",ramType:"DDR5",formFactor:"ATX"},
-            {type:"Motherboard",brand:"MSI",name:"PRO Z790-A",price:249.99,socket:"LGA1700",chipset:"Z790",ramType:"DDR5",formFactor:"ATX"},
-            {type:"Motherboard",brand:"Gigabyte",name:"B760M DS3H",price:129.99,socket:"LGA1700",chipset:"B760",ramType:"DDR4",formFactor:"Micro-ATX"},
-            {type:"RAM",brand:"Corsair",name:"Vengeance DDR5 32GB 6000MHz",price:129.99,ramType:"DDR5",speed:6000,capacity:32},
-            {type:"RAM",brand:"G.Skill",name:"Trident Z5 RGB 32GB 6400MHz",price:159.99,ramType:"DDR5",speed:6400,capacity:32},
-            {type:"RAM",brand:"Corsair",name:"Vengeance LPX 32GB 3600MHz",price:79.99,ramType:"DDR4",speed:3600,capacity:32},
-            {type:"RAM",brand:"Kingston",name:"Fury Beast 16GB 3200MHz",price:49.99,ramType:"DDR4",speed:3200,capacity:16},
-            {type:"GPU",brand:"NVIDIA",name:"GeForce RTX 4090",price:1599.99,vram:24,tdp:450,length:304},
-            {type:"GPU",brand:"NVIDIA",name:"GeForce RTX 4080",price:1199.99,vram:16,tdp:320,length:310},
-            {type:"GPU",brand:"AMD",name:"Radeon RX 7900 XTX",price:999.99,vram:24,tdp:355,length:287},
-            {type:"GPU",brand:"NVIDIA",name:"GeForce RTX 4070 Ti",price:799.99,vram:12,tdp:285,length:285},
-            {type:"GPU",brand:"AMD",name:"Radeon RX 7800 XT",price:499.99,vram:16,tdp:263,length:267},
-            {type:"Storage",brand:"Samsung",name:"990 Pro 2TB NVMe SSD",price:189.99,capacity:2000,interface:"M.2"},
-            {type:"Storage",brand:"Western Digital",name:"Black SN850X 1TB",price:109.99,capacity:1000,interface:"M.2"},
-            {type:"Storage",brand:"Samsung",name:"870 EVO 1TB SATA SSD",price:89.99,capacity:1000,interface:"SATA"},
-            {type:"PSU",brand:"Corsair",name:"RM1000e 80+ Gold",price:179.99,wattage:1000,efficiency:"80+ Gold"},
-            {type:"PSU",brand:"EVGA",name:"SuperNOVA 850 G6",price:139.99,wattage:850,efficiency:"80+ Gold"},
-            {type:"PSU",brand:"Seasonic",name:"Focus GX-750",price:119.99,wattage:750,efficiency:"80+ Gold"},
-            {type:"PSU",brand:"Corsair",name:"CX650M",price:79.99,wattage:650,efficiency:"80+ Bronze"},
-            {type:"Case",brand:"Lian Li",name:"O11 Dynamic EVO",price:169.99,maxGPU:420,maxCooler:167},
-            {type:"Case",brand:"Fractal Design",name:"Torrent ATX",price:219.99,maxGPU:461,maxCooler:188},
-            {type:"Case",brand:"NZXT",name:"H510 Flow",price:89.99,maxGPU:381,maxCooler:165},
-            {type:"Cooler",brand:"Noctua",name:"NH-D15 chromax.black",price:109.99,coolerType:"Air",height:165,tdpRating:220},
-            {type:"Cooler",brand:"be quiet!",name:"Dark Rock Pro 4",price:89.99,coolerType:"Air",height:163,tdpRating:250},
-            {type:"Cooler",brand:"Arctic",name:"Liquid Freezer II 360",price:119.99,coolerType:"AIO Liquid",tdpRating:300}
-        ];
+        // Use shared component database
+        const components = window.pcComponents;
 
         let currentBuild = {};
 
