@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PC Hardware Compatibility Checker</title>
+    <title>PC Hardware Compatibility Checker v0.2</title>
     <style>
         * {
             margin: 0;
@@ -54,6 +54,15 @@
             font-weight: 700;
         }
 
+        .version-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-left: 0.5rem;
+        }
+
         .nav-tabs {
             display: flex;
             gap: 1rem;
@@ -102,6 +111,90 @@
             margin-bottom: 2rem;
         }
 
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .use-case-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .use-case-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .use-case-card.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .use-case-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .use-case-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .use-case-desc {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .app-selection {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            display: none;
+        }
+
+        .app-selection.active {
+            display: block;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .app-chip {
+            background: var(--light);
+            border: 2px solid var(--border);
+            padding: 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .app-chip:hover {
+            border-color: var(--primary);
+        }
+
+        .app-chip.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -128,7 +221,7 @@
             margin-top: 0.5rem;
         }
 
-        .search-box {
+        .component-selector {
             background: var(--card);
             padding: 2rem;
             border-radius: 8px;
@@ -136,41 +229,25 @@
             margin-bottom: 2rem;
         }
 
-        .search-tabs {
-            display: flex;
-            gap: 0.5rem;
-            border-bottom: 2px solid var(--border);
-            margin-bottom: 1.5rem;
-        }
-
-        .search-tab {
-            padding: 0.75rem 1.5rem;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-weight: 500;
-            color: var(--secondary);
-            border-bottom: 2px solid transparent;
-            margin-bottom: -2px;
-        }
-
-        .search-tab.active {
-            color: var(--primary);
-            border-bottom-color: var(--primary);
-        }
-
-        .search-content {
-            display: none;
-        }
-
-        .search-content.active {
-            display: block;
-        }
-
-        .search-form {
-            display: flex;
+        .selector-row {
+            display: grid;
+            grid-template-columns: 150px 1fr auto;
             gap: 1rem;
-            margin-bottom: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .selector-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .selector-label {
+            font-weight: 600;
+            color: var(--dark);
         }
 
         .input, .select {
@@ -215,58 +292,94 @@
             font-size: 0.875rem;
         }
 
-        .results {
+        .btn-lg {
+            padding: 1rem 2rem;
+            font-size: 1.125rem;
+        }
+
+        .selection-table {
+            background: var(--card);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             margin-top: 2rem;
         }
 
-        .result-header {
-            display: flex;
-            justify-content: space-between;
+        .table-header {
+            background: var(--dark);
+            color: white;
+            padding: 1rem;
+            font-weight: 600;
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 150px 1fr 120px;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
             align-items: center;
-            margin-bottom: 1rem;
         }
 
-        .result-card {
-            background: var(--card);
-            border: 1px solid var(--border);
+        .table-row:last-child {
+            border-bottom: none;
+        }
+
+        .motherboard-visual {
+            background: #1e3a2f;
             border-radius: 8px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            transition: all 0.3s;
+            padding: 2rem;
+            margin: 2rem 0;
+            position: relative;
+            min-height: 300px;
         }
 
-        .result-card:hover {
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            border-color: var(--primary);
+        .mb-outline {
+            border: 3px solid #4ade80;
+            border-radius: 4px;
+            position: relative;
+            padding: 1rem;
+            background: rgba(34, 197, 94, 0.1);
+            margin: 0 auto;
         }
 
-        .result-top {
+        .mb-socket {
+            width: 60px;
+            height: 60px;
+            background: #fbbf24;
+            border: 2px solid #f59e0b;
+            border-radius: 4px;
+            position: absolute;
+            top: 20%;
+            left: 30%;
+        }
+
+        .mb-ram-slots {
             display: flex;
-            justify-content: space-between;
-            margin-bottom: 1rem;
+            gap: 5px;
+            position: absolute;
+            top: 20%;
+            right: 10%;
         }
 
-        .result-info h3 {
-            font-size: 1.25rem;
-            margin-bottom: 0.25rem;
+        .mb-ram-slot {
+            width: 10px;
+            height: 80px;
+            background: #374151;
+            border: 1px solid #6b7280;
         }
 
-        .result-brand {
-            color: var(--primary);
-            font-weight: 500;
+        .mb-pcie-slots {
+            position: absolute;
+            bottom: 20%;
+            left: 10%;
+            right: 10%;
         }
 
-        .result-price {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--success);
-        }
-
-        .result-specs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
+        .mb-pcie-slot {
+            height: 12px;
+            background: #374151;
+            border: 1px solid #6b7280;
+            margin-bottom: 15px;
         }
 
         .badge {
@@ -275,6 +388,21 @@
             border-radius: 4px;
             font-size: 0.875rem;
             color: var(--secondary);
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: var(--danger);
         }
 
         .build-grid {
@@ -334,6 +462,18 @@
         .component-price {
             font-weight: 700;
             color: var(--success);
+        }
+
+        .result-brand {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .result-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
         }
 
         .build-summary {
@@ -399,6 +539,22 @@
             margin-bottom: 2rem;
         }
 
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-2 {
+            margin-top: 2rem;
+        }
+
+        .context-info {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            margin-bottom: 2rem;
+        }
+
         @media (max-width: 768px) {
             .build-grid, .summary-grid {
                 grid-template-columns: 1fr;
@@ -406,8 +562,11 @@
             .nav-tabs {
                 flex-wrap: wrap;
             }
-            .search-form {
-                flex-direction: column;
+            .selector-row {
+                grid-template-columns: 1fr;
+            }
+            .table-row {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -416,11 +575,15 @@
     <nav class="navbar">
         <div class="container">
             <div class="nav-header">
-                <div class="nav-title">🖥️ PC Hardware Compatibility Checker</div>
+                <div class="nav-title">
+                    🖥️ PC Hardware Compatibility Checker
+                    <span class="version-badge">v0.2</span>
+                </div>
                 <div class="nav-tabs">
                     <button class="nav-tab active" onclick="showPage('home')">Home</button>
-                    <button class="nav-tab" onclick="showPage('search')">Search</button>
-                    <button class="nav-tab" onclick="showPage('build')">My Build</button>
+                    <button class="nav-tab" onclick="showPage('buildpc')">Build PC</button>
+                    <button class="nav-tab" onclick="showPage('mybuild')">My Build</button>
+                    <button class="nav-tab" onclick="showPage('database')">Database</button>
                 </div>
             </div>
         </div>
@@ -431,76 +594,131 @@
             <!-- Home Page -->
             <div id="home" class="page active">
                 <div class="hero">
-                    <h1 class="hero-title">PC Hardware Compatibility Checker</h1>
-                    <p class="hero-subtitle">Build your perfect PC with confidence. Search components by brand, chipset, price, and more.</p>
+                    <h1 class="hero-title">Welcome to PC Builder!</h1>
+                    <p class="hero-subtitle">Let's build your perfect PC. Tell us what you'll be using it for.</p>
                 </div>
 
-                <h2>Component Database</h2>
-                <div class="stats-grid" id="stats"></div>
-            </div>
-
-            <!-- Search Page -->
-            <div id="search" class="page">
-                <h1 style="margin-bottom: 2rem;">Search Components</h1>
-
-                <div class="search-box">
-                    <div class="search-tabs">
-                        <button class="search-tab active" onclick="showSearchTab('keyword')">Keyword</button>
-                        <button class="search-tab" onclick="showSearchTab('type')">Component Type</button>
-                        <button class="search-tab" onclick="showSearchTab('brand')">Brand</button>
-                        <button class="search-tab" onclick="showSearchTab('price')">Price Range</button>
+                <h2 class="text-center" style="margin-bottom: 1.5rem;">What's your primary use case?</h2>
+                <div class="use-case-grid">
+                    <div class="use-case-card" onclick="selectUseCase('gaming')">
+                        <div class="use-case-icon">🎮</div>
+                        <div class="use-case-title">High-End Gaming</div>
+                        <div class="use-case-desc">AAA games, VR, competitive gaming</div>
                     </div>
-
-                    <div id="keyword-search" class="search-content active">
-                        <div class="search-form">
-                            <input type="text" id="keyword-input" class="input" placeholder="Search (e.g., RTX, AMD, 7800X3D)">
-                            <button class="btn btn-primary" onclick="searchKeyword()">Search</button>
-                        </div>
+                    <div class="use-case-card" onclick="selectUseCase('video')">
+                        <div class="use-case-icon">🎬</div>
+                        <div class="use-case-title">Video Editing</div>
+                        <div class="use-case-desc">4K editing, rendering, content creation</div>
                     </div>
-
-                    <div id="type-search" class="search-content">
-                        <div class="search-form">
-                            <select id="type-select" class="select">
-                                <option value="">Select Component Type</option>
-                                <option value="CPU">CPU</option>
-                                <option value="Motherboard">Motherboard</option>
-                                <option value="RAM">RAM</option>
-                                <option value="GPU">GPU</option>
-                                <option value="Storage">Storage</option>
-                                <option value="PSU">PSU</option>
-                                <option value="Case">Case</option>
-                                <option value="Cooler">Cooler</option>
-                            </select>
-                            <button class="btn btn-primary" onclick="searchByType()">Search</button>
-                        </div>
-                    </div>
-
-                    <div id="brand-search" class="search-content">
-                        <div class="search-form">
-                            <input type="text" id="brand-input" class="input" placeholder="Brand name (e.g., ASUS, AMD, Intel)">
-                            <button class="btn btn-primary" onclick="searchByBrand()">Search</button>
-                        </div>
-                    </div>
-
-                    <div id="price-search" class="search-content">
-                        <div class="search-form">
-                            <input type="number" id="min-price" class="input" placeholder="Min Price ($)" min="0">
-                            <input type="number" id="max-price" class="input" placeholder="Max Price ($)" min="0">
-                            <button class="btn btn-primary" onclick="searchByPrice()">Search</button>
-                        </div>
+                    <div class="use-case-card" onclick="selectUseCase('office')">
+                        <div class="use-case-icon">💼</div>
+                        <div class="use-case-title">Office Work</div>
+                        <div class="use-case-desc">Documents, browsing, general use</div>
                     </div>
                 </div>
 
-                <div class="results">
-                    <div class="result-header">
-                        <h2 id="results-title">Search Results</h2>
+                <div id="app-selection" class="app-selection">
+                    <h3 id="app-selection-title" style="margin-bottom: 1rem;">Select applications you'll use:</h3>
+                    <div id="app-grid" class="app-grid"></div>
+                    <div class="text-center mt-2">
+                        <button class="btn btn-primary btn-lg" onclick="goToBuildPC()">Go to Build PC →</button>
                     </div>
-                    <div id="results-container"></div>
                 </div>
             </div>
 
-            <!-- Build Page -->
-            <div id="build" class="page">
+            <!-- Build PC Page -->
+            <div id="buildpc" class="page">
+                <h1 style="margin-bottom: 1rem;">Build Your PC</h1>
+                <div id="build-context" class="context-info" style="display: none;"></div>
+
+                <div class="component-selector">
+                    <h2 style="margin-bottom: 1.5rem;">Select Components</h2>
+
+                    <div class="selector-row">
+                        <div class="selector-label">CPU</div>
+                        <select id="cpu-select" class="select" onchange="onComponentChange('CPU')">
+                            <option value="">Choose CPU...</option>
+                        </select>
+                        <span id="cpu-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">Motherboard</div>
+                        <select id="motherboard-select" class="select" onchange="onComponentChange('Motherboard')">
+                            <option value="">Choose Motherboard...</option>
+                        </select>
+                        <span id="motherboard-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">RAM</div>
+                        <select id="ram-select" class="select" onchange="onComponentChange('RAM')">
+                            <option value="">Choose RAM...</option>
+                        </select>
+                        <span id="ram-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">GPU</div>
+                        <select id="gpu-select" class="select" onchange="onComponentChange('GPU')">
+                            <option value="">Choose GPU...</option>
+                        </select>
+                        <span id="gpu-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">Storage</div>
+                        <select id="storage-select" class="select" onchange="onComponentChange('Storage')">
+                            <option value="">Choose Storage...</option>
+                        </select>
+                        <span id="storage-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">PSU</div>
+                        <select id="psu-select" class="select" onchange="onComponentChange('PSU')">
+                            <option value="">Choose PSU...</option>
+                        </select>
+                        <span id="psu-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">Case</div>
+                        <select id="case-select" class="select" onchange="onComponentChange('Case')">
+                            <option value="">Choose Case...</option>
+                        </select>
+                        <span id="case-compat" class="badge"></span>
+                    </div>
+
+                    <div class="selector-row">
+                        <div class="selector-label">Cooler</div>
+                        <select id="cooler-select" class="select" onchange="onComponentChange('Cooler')">
+                            <option value="">Choose Cooler...</option>
+                        </select>
+                        <span id="cooler-compat" class="badge"></span>
+                    </div>
+                </div>
+
+                <div class="motherboard-visual" id="motherboard-visual" style="display: none;">
+                    <h3 style="color: white; margin-bottom: 1rem;">Motherboard Layout Preview</h3>
+                    <div id="mb-layout"></div>
+                </div>
+
+                <div class="selection-table">
+                    <div class="table-header">Selected Components</div>
+                    <div id="selected-components-table"></div>
+                    <div style="padding: 1rem; background: var(--light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <strong>Total: <span id="build-total">$0.00</span></strong>
+                            <span style="margin-left: 2rem;">Power: <span id="build-power">0W</span></span>
+                        </div>
+                        <button class="btn btn-success" onclick="saveToBuild()">Save to My Build</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Build Page -->
+            <div id="mybuild" class="page">
                 <h1 style="margin-bottom: 2rem;">My PC Build</h1>
 
                 <div class="build-actions">
@@ -566,6 +784,17 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Database Page -->
+            <div id="database" class="page">
+                <div class="hero">
+                    <h1 class="hero-title">Component Database</h1>
+                    <p class="hero-subtitle">Browse all available components</p>
+                </div>
+
+                <h2>Component Statistics</h2>
+                <div class="stats-grid" id="stats"></div>
+            </div>
         </div>
     </main>
 
@@ -576,6 +805,43 @@
         // Use shared component database
         const components = window.pcComponents;
 
+        // Use case and app definitions
+        const useCaseApps = {
+            gaming: ["Monster Hunter Wilds", "PUBG", "Cyberpunk 2077", "Call of Duty", "Fortnite", "Valorant"],
+            video: ["Adobe Premiere Pro", "DaVinci Resolve", "After Effects", "Final Cut Pro", "Blender"],
+            office: ["Microsoft Office", "Google Workspace", "Zoom", "Slack", "Web Browsing"]
+        };
+
+        const tierRecommendations = {
+            gaming: {
+                CPU: ["high"],
+                GPU: ["ultra", "high"],
+                RAM: ["high"],
+                Motherboard: ["high", "mid"],
+                Storage: ["high"],
+                PSU: ["high"]
+            },
+            video: {
+                CPU: ["high"],
+                GPU: ["high", "mid"],
+                RAM: ["high"],
+                Motherboard: ["high", "mid"],
+                Storage: ["high"],
+                PSU: ["high", "mid"]
+            },
+            office: {
+                CPU: ["mid", "budget"],
+                GPU: ["mid"],
+                RAM: ["mid", "budget"],
+                Motherboard: ["mid", "budget"],
+                Storage: ["mid"],
+                PSU: ["mid", "budget"]
+            }
+        };
+
+        let selectedUseCase = null;
+        let selectedApps = [];
+        let currentSelection = {};
         let currentBuild = {};
 
         // Initialize
@@ -590,91 +856,425 @@
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             document.getElementById(page).classList.add('active');
             event.target.classList.add('active');
-            if (page === 'build') loadBuild();
+            if (page === 'mybuild') loadBuild();
+            if (page === 'buildpc') updateBuildContext();
         }
 
-        function showSearchTab(tab) {
-            document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.search-content').forEach(c => c.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById(tab + '-search').classList.add('active');
+        // Home page: Use case selection
+        function selectUseCase(useCase) {
+            selectedUseCase = useCase;
+            document.querySelectorAll('.use-case-card').forEach(c => c.classList.remove('selected'));
+            event.target.closest('.use-case-card').classList.add('selected');
+
+            const appSelection = document.getElementById('app-selection');
+            const appGrid = document.getElementById('app-grid');
+            const title = document.getElementById('app-selection-title');
+
+            title.textContent = `Select ${useCase === 'gaming' ? 'games' : useCase === 'video' ? 'software' : 'applications'} you'll use:`;
+
+            appGrid.innerHTML = useCaseApps[useCase].map(app =>
+                `<div class="app-chip" onclick="toggleApp('${app}')">${app}</div>`
+            ).join('');
+
+            appSelection.classList.add('active');
+            selectedApps = [];
         }
 
-        // Stats
-        function updateStats() {
-            const stats = {};
-            components.forEach(c => {
-                stats[c.type] = (stats[c.type] || 0) + 1;
+        function toggleApp(app) {
+            const chip = event.target;
+            chip.classList.toggle('selected');
+
+            if (selectedApps.includes(app)) {
+                selectedApps = selectedApps.filter(a => a !== app);
+            } else {
+                selectedApps.push(app);
+            }
+        }
+
+        function goToBuildPC() {
+            if (!selectedUseCase) {
+                alert('Please select a use case first!');
+                return;
+            }
+            showPage('buildpc');
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-tab')[1].classList.add('active');
+            populateSelectors();
+            updateBuildContext();
+        }
+
+        function updateBuildContext() {
+            const contextDiv = document.getElementById('build-context');
+            if (selectedUseCase) {
+                const useCaseNames = {gaming: 'High-End Gaming', video: 'Video Editing', office: 'Office Work'};
+                contextDiv.style.display = 'block';
+                contextDiv.innerHTML = `
+                    <strong>Building for: ${useCaseNames[selectedUseCase]}</strong>
+                    ${selectedApps.length > 0 ? `<br><small>Selected apps: ${selectedApps.join(', ')}</small>` : ''}
+                `;
+            }
+        }
+
+        function populateSelectors() {
+            const recommendations = tierRecommendations[selectedUseCase] || {};
+
+            // CPU
+            const cpuSelect = document.getElementById('cpu-select');
+            const recommendedCPUs = components.filter(c =>
+                c.type === 'CPU' && (!recommendations.CPU || recommendations.CPU.includes(c.tier))
+            );
+            cpuSelect.innerHTML = '<option value="">Choose CPU...</option>' +
+                recommendedCPUs.map((c, i) =>
+                    `<option value="${components.indexOf(c)}-CPU">${c.brand} ${c.name} - $${c.price.toFixed(2)} (${c.socket})</option>`
+                ).join('');
+
+            // Initial populate for other dropdowns
+            updateMotherboardOptions();
+            updateRAMOptions();
+            updateGPUOptions();
+            updateStorageOptions();
+            updatePSUOptions();
+            updateCaseOptions();
+            updateCoolerOptions();
+        }
+
+        function updateMotherboardOptions() {
+            const motherboardSelect = document.getElementById('motherboard-select');
+            let compatibleMBs = components.filter(c => c.type === 'Motherboard');
+
+            if (currentSelection.CPU) {
+                const cpu = currentSelection.CPU;
+                compatibleMBs = compatibleMBs.filter(mb => mb.socket === cpu.socket);
+
+                // Recommend appropriate VRM for high-end CPUs
+                if (cpu.tier === 'high' && selectedUseCase === 'gaming') {
+                    compatibleMBs.sort((a, b) => {
+                        const vrmScore = {excellent: 3, good: 2, basic: 1};
+                        return (vrmScore[b.vrm] || 0) - (vrmScore[a.vrm] || 0);
+                    });
+                }
+            }
+
+            motherboardSelect.innerHTML = '<option value="">Choose Motherboard...</option>' +
+                compatibleMBs.map((c, i) =>
+                    `<option value="${components.indexOf(c)}-Motherboard">${c.brand} ${c.name} (${c.chipset}, ${c.formFactor}) - $${c.price.toFixed(2)}</option>`
+                ).join('');
+        }
+
+        function updateRAMOptions() {
+            const ramSelect = document.getElementById('ram-select');
+            let compatibleRAM = components.filter(c => c.type === 'RAM');
+
+            if (currentSelection.Motherboard) {
+                compatibleRAM = compatibleRAM.filter(ram => ram.ramType === currentSelection.Motherboard.ramType);
+            }
+
+            ramSelect.innerHTML = '<option value="">Choose RAM...</option>' +
+                compatibleRAM.map((c, i) =>
+                    `<option value="${components.indexOf(c)}-RAM">${c.brand} ${c.name} ${c.capacity}GB ${c.speed}MHz - $${c.price.toFixed(2)}</option>`
+                ).join('');
+        }
+
+        function updateGPUOptions() {
+            const gpuSelect = document.getElementById('gpu-select');
+            const recommendations = tierRecommendations[selectedUseCase] || {};
+            const recommendedGPUs = components.filter(c =>
+                c.type === 'GPU' && (!recommendations.GPU || recommendations.GPU.includes(c.tier))
+            );
+            gpuSelect.innerHTML = '<option value="">Choose GPU...</option>' +
+                recommendedGPUs.map((c, i) =>
+                    `<option value="${components.indexOf(c)}-GPU">${c.brand} ${c.name} - $${c.price.toFixed(2)}</option>`
+                ).join('');
+        }
+
+        function updateStorageOptions() {
+            const storageSelect = document.getElementById('storage-select');
+            const recommendations = tierRecommendations[selectedUseCase] || {};
+            const recommendedStorage = components.filter(c =>
+                c.type === 'Storage' && (!recommendations.Storage || recommendations.Storage.includes(c.tier))
+            );
+            storageSelect.innerHTML = '<option value="">Choose Storage...</option>' +
+                recommendedStorage.map((c, i) =>
+                    `<option value="${components.indexOf(c)}-Storage">${c.brand} ${c.name} ${c.capacity}GB - $${c.price.toFixed(2)}</option>`
+                ).join('');
+        }
+
+        function updatePSUOptions() {
+            const psuSelect = document.getElementById('psu-select');
+            const estimatedPower = calculateTotalPower();
+            const recommendedPower = Math.ceil(estimatedPower * 1.2);
+
+            let psus = components.filter(c => c.type === 'PSU');
+            psus.sort((a, b) => {
+                const aGood = a.wattage >= recommendedPower ? 1 : 0;
+                const bGood = b.wattage >= recommendedPower ? 1 : 0;
+                return bGood - aGood;
             });
 
-            const html = Object.entries(stats).map(([type, count]) => `
-                <div class="stat-card">
-                    <div class="stat-number">${count}</div>
-                    <div class="stat-label">${type}s</div>
-                </div>
-            `).join('');
-
-            document.getElementById('stats').innerHTML = html;
+            psuSelect.innerHTML = '<option value="">Choose PSU...</option>' +
+                psus.map((c, i) => {
+                    const recommended = c.wattage >= recommendedPower ? ' ✓ Recommended' : '';
+                    return `<option value="${components.indexOf(c)}-PSU">${c.brand} ${c.name} ${c.wattage}W${recommended} - $${c.price.toFixed(2)}</option>`;
+                }).join('');
         }
 
-        // Search Functions
-        function searchKeyword() {
-            const keyword = document.getElementById('keyword-input').value.toLowerCase();
-            const results = components.filter(c =>
-                c.name.toLowerCase().includes(keyword) ||
-                c.brand.toLowerCase().includes(keyword)
-            );
-            displayResults(results);
+        function updateCaseOptions() {
+            const caseSelect = document.getElementById('case-select');
+            let compatibleCases = components.filter(c => c.type === 'Case');
+
+            if (currentSelection.Motherboard) {
+                const mbForm = currentSelection.Motherboard.formFactor;
+                compatibleCases = compatibleCases.filter(cs => {
+                    if (cs.formFactor === 'ATX') return true;
+                    if (mbForm === 'Micro-ATX' && (cs.formFactor === 'ATX' || cs.formFactor === 'Micro-ATX')) return true;
+                    if (mbForm === 'Mini-ITX') return true;
+                    return cs.formFactor === mbForm;
+                });
+            }
+
+            caseSelect.innerHTML = '<option value="">Choose Case...</option>' +
+                compatibleCases.map((c, i) =>
+                    `<option value="${components.indexOf(c)}-Case">${c.brand} ${c.name} (${c.formFactor}) - $${c.price.toFixed(2)}</option>`
+                ).join('');
         }
 
-        function searchByType() {
-            const type = document.getElementById('type-select').value;
-            const results = type ? components.filter(c => c.type === type) : components;
-            displayResults(results);
+        function updateCoolerOptions() {
+            const coolerSelect = document.getElementById('cooler-select');
+            coolerSelect.innerHTML = '<option value="">Choose Cooler...</option>' +
+                components.filter(c => c.type === 'Cooler').map((c, i) =>
+                    `<option value="${components.indexOf(c)}-Cooler">${c.brand} ${c.name} (${c.coolerType}) - $${c.price.toFixed(2)}</option>`
+                ).join('');
         }
 
-        function searchByBrand() {
-            const brand = document.getElementById('brand-input').value.toLowerCase();
-            const results = components.filter(c => c.brand.toLowerCase().includes(brand));
-            displayResults(results);
+        function onComponentChange(type) {
+            const select = document.getElementById(type.toLowerCase() + '-select');
+            const value = select.value;
+
+            if (value) {
+                const [index, compType] = value.split('-');
+                currentSelection[type] = components[parseInt(index)];
+            } else {
+                delete currentSelection[type];
+            }
+
+            // Update dependent dropdowns
+            if (type === 'CPU') {
+                updateMotherboardOptions();
+            }
+            if (type === 'Motherboard') {
+                updateRAMOptions();
+                updateCaseOptions();
+                updateMotherboardVisual();
+            }
+            if (type === 'CPU' || type === 'GPU') {
+                updatePSUOptions();
+            }
+
+            checkLiveCompatibility(type);
+            updateSelectionTable();
         }
 
-        function searchByPrice() {
-            const min = parseFloat(document.getElementById('min-price').value) || 0;
-            const max = parseFloat(document.getElementById('max-price').value) || 999999;
-            const results = components.filter(c => c.price >= min && c.price <= max);
-            displayResults(results);
-        }
+        function checkLiveCompatibility(type) {
+            const compatSpan = document.getElementById(type.toLowerCase() + '-compat');
+            const component = currentSelection[type];
 
-        function displayResults(results) {
-            document.getElementById('results-title').textContent = `Search Results (${results.length} found)`;
-
-            if (results.length === 0) {
-                document.getElementById('results-container').innerHTML = '<p class="empty-slot">No components found</p>';
+            if (!component) {
+                compatSpan.textContent = '';
+                compatSpan.className = 'badge';
                 return;
             }
 
-            const html = results.map(c => {
-                const specs = getSpecs(c);
+            let status = 'success';
+            let message = '✓ OK';
+
+            // Check CPU-Motherboard
+            if (type === 'CPU' && currentSelection.Motherboard) {
+                if (component.socket !== currentSelection.Motherboard.socket) {
+                    status = 'danger';
+                    message = '✗ Incompatible socket';
+                }
+            }
+
+            if (type === 'Motherboard' && currentSelection.CPU) {
+                if (component.socket !== currentSelection.CPU.socket) {
+                    status = 'danger';
+                    message = '✗ Incompatible with CPU';
+                } else if (component.vrm === 'basic' && currentSelection.CPU.tier === 'high') {
+                    status = 'warning';
+                    message = '⚠ Weak VRM for this CPU';
+                }
+            }
+
+            // Check RAM-Motherboard
+            if (type === 'RAM' && currentSelection.Motherboard) {
+                if (component.ramType !== currentSelection.Motherboard.ramType) {
+                    status = 'danger';
+                    message = '✗ Wrong RAM type';
+                }
+            }
+
+            // Check GPU-Case
+            if (type === 'GPU' && currentSelection.Case) {
+                if (component.length > currentSelection.Case.maxGPU) {
+                    status = 'danger';
+                    message = '✗ Too long for case';
+                }
+            }
+
+            // Check Case compatibility
+            if (type === 'Case') {
+                if (currentSelection.GPU && component.maxGPU < currentSelection.GPU.length) {
+                    status = 'danger';
+                    message = '✗ GPU too long';
+                } else if (currentSelection.Cooler && currentSelection.Cooler.height && component.maxCooler < currentSelection.Cooler.height) {
+                    status = 'danger';
+                    message = '✗ Cooler too tall';
+                } else if (currentSelection.Motherboard) {
+                    const mbForm = currentSelection.Motherboard.formFactor;
+                    if (component.formFactor === 'Micro-ATX' && mbForm === 'ATX') {
+                        status = 'danger';
+                        message = '✗ Motherboard too big';
+                    }
+                }
+            }
+
+            // Check Cooler-Case
+            if (type === 'Cooler' && currentSelection.Case) {
+                if (component.height && component.height > currentSelection.Case.maxCooler) {
+                    status = 'danger';
+                    message = '✗ Too tall for case';
+                } else if (component.coolerType === 'AIO Liquid') {
+                    const supported = currentSelection.Case.radiatorSupport?.some(r => r.includes(component.radiatorSize?.replace('mm', '')));
+                    if (!supported) {
+                        status = 'warning';
+                        message = '⚠ Check radiator fit';
+                    }
+                }
+            }
+
+            compatSpan.textContent = message;
+            compatSpan.className = `badge badge-${status}`;
+        }
+
+        function updateMotherboardVisual() {
+            const mb = currentSelection.Motherboard;
+            if (!mb) {
+                document.getElementById('motherboard-visual').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('motherboard-visual').style.display = 'block';
+            const layout = document.getElementById('mb-layout');
+
+            const formFactorSizes = {
+                'ATX': {width: '90%', height: '250px'},
+                'Micro-ATX': {width: '70%', height: '200px'},
+                'Mini-ITX': {width: '50%', height: '180px'}
+            };
+
+            const size = formFactorSizes[mb.formFactor] || formFactorSizes['ATX'];
+
+            layout.innerHTML = `
+                <div class="mb-outline" style="width: ${size.width}; height: ${size.height};">
+                    <div class="mb-socket"></div>
+                    <div class="mb-ram-slots">
+                        <div class="mb-ram-slot"></div>
+                        <div class="mb-ram-slot"></div>
+                        <div class="mb-ram-slot"></div>
+                        <div class="mb-ram-slot"></div>
+                    </div>
+                    <div class="mb-pcie-slots">
+                        <div class="mb-pcie-slot" style="width: 80%;"></div>
+                        <div class="mb-pcie-slot" style="width: 40%;"></div>
+                        <div class="mb-pcie-slot" style="width: 80%;"></div>
+                    </div>
+                    <div style="position: absolute; bottom: 10px; left: 10px; color: #d1d5db;">
+                        <strong>${mb.formFactor}</strong> - ${mb.chipset}
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateSelectionTable() {
+            const table = document.getElementById('selected-components-table');
+            const types = ['CPU', 'Motherboard', 'RAM', 'GPU', 'Storage', 'PSU', 'Case', 'Cooler'];
+
+            table.innerHTML = types.map(type => {
+                const comp = currentSelection[type];
                 return `
-                    <div class="result-card">
-                        <div class="result-top">
-                            <div class="result-info">
-                                <div class="result-brand">${c.brand}</div>
-                                <h3>${c.name}</h3>
-                            </div>
-                            <div class="result-price">$${c.price.toFixed(2)}</div>
-                        </div>
-                        <div class="result-specs">
-                            <span class="badge">${c.type}</span>
-                            ${specs.map(s => `<span class="badge">${s}</span>`).join('')}
-                        </div>
-                        <button class="btn btn-success btn-sm" onclick='addToBuild(${JSON.stringify(c)})'>Add to Build</button>
+                    <div class="table-row">
+                        <div><strong>${type}</strong></div>
+                        <div>${comp ? `${comp.brand} ${comp.name}` : '<em style="color: var(--secondary);">Not selected</em>'}</div>
+                        <div>${comp ? `$${comp.price.toFixed(2)}` : '-'}</div>
                     </div>
                 `;
             }).join('');
 
-            document.getElementById('results-container').innerHTML = html;
+            const total = Object.values(currentSelection).reduce((sum, c) => sum + (c.price || 0), 0);
+            const power = calculateTotalPower();
+
+            document.getElementById('build-total').textContent = `$${total.toFixed(2)}`;
+            document.getElementById('build-power').textContent = `${power}W`;
+        }
+
+        function calculateTotalPower() {
+            let power = 80; // Base: motherboard + peripherals
+            if (currentSelection.CPU) power += currentSelection.CPU.tdp || 0;
+            if (currentSelection.GPU) power += currentSelection.GPU.tdp || 0;
+            if (currentSelection.RAM) power += 10;
+            if (currentSelection.Storage) power += 10;
+            return power;
+        }
+
+        function saveToBuild() {
+            if (Object.keys(currentSelection).length === 0) {
+                alert('Please select at least one component!');
+                return;
+            }
+
+            currentBuild = {...currentSelection};
+            localStorage.setItem('pcBuild', JSON.stringify(currentBuild));
+            alert('Build saved! View it in "My Build" tab.');
+        }
+
+        // My Build page functions
+        function loadBuild() {
+            const saved = localStorage.getItem('pcBuild');
+            if (saved) currentBuild = JSON.parse(saved);
+
+            ['CPU', 'Motherboard', 'RAM', 'GPU', 'Storage', 'PSU', 'Case', 'Cooler'].forEach(type => {
+                const slot = document.getElementById(type.toLowerCase() + '-slot');
+                const component = currentBuild[type];
+
+                if (!component) {
+                    slot.innerHTML = `<div class="slot-header"><h3>${type}</h3></div><div class="empty-slot">No ${type.toLowerCase()} selected</div>`;
+                } else {
+                    slot.innerHTML = `<div class="slot-header"><h3>${type}</h3></div>${createComponentHTML(component, type)}`;
+                }
+            });
+
+            updateSummary();
+        }
+
+        function createComponentHTML(c, type) {
+            const specs = getSpecs(c);
+            return `
+                <div class="component-item">
+                    <div class="component-header">
+                        <div>
+                            <div class="result-brand">${c.brand}</div>
+                            <div class="component-name">${c.name}</div>
+                        </div>
+                        <div>
+                            <div class="component-price">$${c.price.toFixed(2)}</div>
+                            <button class="btn btn-danger btn-sm" onclick="removeComponent('${type}')">Remove</button>
+                        </div>
+                    </div>
+                    <div class="result-specs">
+                        ${specs.map(s => `<span class="badge">${s}</span>`).join('')}
+                    </div>
+                </div>
+            `;
         }
 
         function getSpecs(c) {
@@ -690,148 +1290,109 @@
             if (c.vram) specs.push(`${c.vram}GB VRAM`);
             if (c.wattage) specs.push(`${c.wattage}W`);
             if (c.formFactor) specs.push(c.formFactor);
+            if (c.coolerType) specs.push(c.coolerType);
             return specs;
         }
 
-        // Build Management
-        function addToBuild(component) {
-            if (component.type === 'RAM' || component.type === 'Storage') {
-                if (!currentBuild[component.type]) currentBuild[component.type] = [];
-                currentBuild[component.type].push(component);
-            } else {
-                currentBuild[component.type] = component;
-            }
-            saveBuild();
-            alert(`Added ${component.name} to build!`);
-        }
-
-        function loadBuild() {
-            const saved = localStorage.getItem('pcBuild');
-            if (saved) currentBuild = JSON.parse(saved);
-
-            // Display all slots
-            ['CPU', 'Motherboard', 'RAM', 'GPU', 'Storage', 'PSU', 'Case', 'Cooler'].forEach(type => {
-                const slot = document.getElementById(type.toLowerCase() + '-slot');
-                const component = currentBuild[type];
-
-                if (!component || (Array.isArray(component) && component.length === 0)) {
-                    slot.innerHTML = `<div class="slot-header"><h3>${type}</h3></div><div class="empty-slot">No ${type.toLowerCase()} selected</div>`;
-                } else if (Array.isArray(component)) {
-                    const items = component.map((c, i) => createComponentHTML(c, i)).join('');
-                    slot.innerHTML = `<div class="slot-header"><h3>${type}</h3></div>${items}`;
-                } else {
-                    slot.innerHTML = `<div class="slot-header"><h3>${type}</h3></div>${createComponentHTML(component)}`;
-                }
-            });
-
-            updateSummary();
-        }
-
-        function createComponentHTML(c, index = null) {
-            const specs = getSpecs(c);
-            const removeBtn = index !== null
-                ? `onclick="removeComponent('${c.type}', ${index})"`
-                : `onclick="removeComponent('${c.type}')"`;
-
-            return `
-                <div class="component-item">
-                    <div class="component-header">
-                        <div>
-                            <div class="result-brand">${c.brand}</div>
-                            <div class="component-name">${c.name}</div>
-                        </div>
-                        <div>
-                            <div class="component-price">$${c.price.toFixed(2)}</div>
-                            <button class="btn btn-danger btn-sm" ${removeBtn}>Remove</button>
-                        </div>
-                    </div>
-                    <div class="result-specs">
-                        ${specs.map(s => `<span class="badge">${s}</span>`).join('')}
-                    </div>
-                </div>
-            `;
-        }
-
-        function removeComponent(type, index = null) {
-            if (index !== null) {
-                currentBuild[type].splice(index, 1);
-            } else {
-                delete currentBuild[type];
-            }
-            saveBuild();
+        function removeComponent(type) {
+            delete currentBuild[type];
+            localStorage.setItem('pcBuild', JSON.stringify(currentBuild));
             loadBuild();
         }
 
         function clearBuild() {
             if (confirm('Clear entire build?')) {
                 currentBuild = {};
-                saveBuild();
+                localStorage.setItem('pcBuild', JSON.stringify(currentBuild));
                 loadBuild();
                 document.getElementById('compatibility-results').innerHTML = '';
             }
         }
 
-        function saveBuild() {
-            localStorage.setItem('pcBuild', JSON.stringify(currentBuild));
-        }
-
         function updateSummary() {
-            let total = 0;
-            let power = 0;
+            const total = Object.values(currentBuild).reduce((sum, c) => sum + (c.price || 0), 0);
+            let power = 80;
 
             Object.values(currentBuild).forEach(c => {
-                if (Array.isArray(c)) {
-                    c.forEach(item => {
-                        total += item.price;
-                        power += item.tdp || 10;
-                    });
-                } else {
-                    total += c.price;
-                    power += c.tdp || 0;
-                }
+                power += c.tdp || (c.type === 'RAM' ? 10 : c.type === 'Storage' ? 10 : 0);
             });
-
-            power += 80; // Motherboard + peripherals
 
             document.getElementById('total-cost').textContent = `$${total.toFixed(2)}`;
             document.getElementById('total-power').textContent = `${power}W`;
         }
 
-        // Compatibility Check
         function checkCompatibility() {
             const issues = [];
 
-            // Check CPU-Motherboard socket
+            // CPU-Motherboard socket
             if (currentBuild.CPU && currentBuild.Motherboard) {
                 if (currentBuild.CPU.socket !== currentBuild.Motherboard.socket) {
                     issues.push({type: 'error', msg: `CPU socket ${currentBuild.CPU.socket} incompatible with motherboard socket ${currentBuild.Motherboard.socket}`});
+                } else {
+                    issues.push({type: 'success', msg: `CPU and motherboard sockets match (${currentBuild.CPU.socket})`});
+                }
+
+                if (currentBuild.CPU.tier === 'high' && currentBuild.Motherboard.vrm === 'basic') {
+                    issues.push({type: 'warning', msg: `Motherboard VRM may be insufficient for high-end CPU`});
                 }
             }
 
-            // Check RAM-Motherboard
+            // RAM-Motherboard
             if (currentBuild.RAM && currentBuild.Motherboard) {
-                currentBuild.RAM.forEach(ram => {
-                    if (ram.ramType !== currentBuild.Motherboard.ramType) {
-                        issues.push({type: 'error', msg: `RAM type ${ram.ramType} incompatible with motherboard RAM type ${currentBuild.Motherboard.ramType}`});
-                    }
-                });
+                if (currentBuild.RAM.ramType !== currentBuild.Motherboard.ramType) {
+                    issues.push({type: 'error', msg: `RAM type ${currentBuild.RAM.ramType} incompatible with motherboard RAM type ${currentBuild.Motherboard.ramType}`});
+                } else {
+                    issues.push({type: 'success', msg: `RAM type compatible (${currentBuild.RAM.ramType})`});
+                }
             }
 
-            // Check GPU-Case
+            // Motherboard-Case form factor
+            if (currentBuild.Motherboard && currentBuild.Case) {
+                const mbForm = currentBuild.Motherboard.formFactor;
+                const caseForm = currentBuild.Case.formFactor;
+
+                if (caseForm === 'ATX' || (caseForm === 'Micro-ATX' && mbForm !== 'ATX') || caseForm === mbForm) {
+                    issues.push({type: 'success', msg: `Motherboard fits in case (${mbForm} in ${caseForm} case)`});
+                } else {
+                    issues.push({type: 'error', msg: `Motherboard (${mbForm}) does not fit in ${caseForm} case`});
+                }
+            }
+
+            // GPU-Case
             if (currentBuild.GPU && currentBuild.Case) {
                 if (currentBuild.GPU.length > currentBuild.Case.maxGPU) {
                     issues.push({type: 'error', msg: `GPU length (${currentBuild.GPU.length}mm) exceeds case maximum (${currentBuild.Case.maxGPU}mm)`});
+                } else {
+                    const clearance = currentBuild.Case.maxGPU - currentBuild.GPU.length;
+                    issues.push({type: 'success', msg: `GPU fits in case (${clearance}mm clearance)`});
                 }
             }
 
-            // Check Cooler-Case
-            if (currentBuild.Cooler && currentBuild.Case && currentBuild.Cooler.height) {
-                if (currentBuild.Cooler.height > currentBuild.Case.maxCooler) {
-                    issues.push({type: 'error', msg: `Cooler height (${currentBuild.Cooler.height}mm) exceeds case maximum (${currentBuild.Case.maxCooler}mm)`});
+            // Cooler-Case
+            if (currentBuild.Cooler && currentBuild.Case) {
+                if (currentBuild.Cooler.coolerType === 'AIO Liquid') {
+                    const radiatorSupported = currentBuild.Case.radiatorSupport?.some(r =>
+                        r.includes(currentBuild.Cooler.radiatorSize?.replace('mm', ''))
+                    );
+                    if (radiatorSupported) {
+                        const positions = currentBuild.Case.radiatorSupport.filter(r =>
+                            r.includes(currentBuild.Cooler.radiatorSize?.replace('mm', ''))
+                        ).map(r => r.split('-')[1]).join(', ');
+                        issues.push({type: 'success', msg: `Radiator (${currentBuild.Cooler.radiatorSize}) supported - can mount: ${positions}`});
+                    } else {
+                        issues.push({type: 'warning', msg: `Radiator (${currentBuild.Cooler.radiatorSize}) may not fit - check case specs`});
+                    }
+                } else if (currentBuild.Cooler.height) {
+                    if (currentBuild.Cooler.height > currentBuild.Case.maxCooler) {
+                        issues.push({type: 'error', msg: `Cooler height (${currentBuild.Cooler.height}mm) exceeds case maximum (${currentBuild.Case.maxCooler}mm)`});
+                    } else {
+                        const clearance = currentBuild.Case.maxCooler - currentBuild.Cooler.height;
+                        issues.push({type: 'success', msg: `Cooler fits in case (${clearance}mm clearance)`});
+                    }
                 }
             }
 
-            // Check PSU
+            // PSU
             if (currentBuild.PSU) {
                 const power = parseInt(document.getElementById('total-power').textContent);
                 const recommended = Math.ceil(power * 1.2);
@@ -839,9 +1400,9 @@
                 if (currentBuild.PSU.wattage < power) {
                     issues.push({type: 'error', msg: `PSU wattage (${currentBuild.PSU.wattage}W) insufficient for system (${power}W)`});
                 } else if (currentBuild.PSU.wattage < recommended) {
-                    issues.push({type: 'warning', msg: `PSU wattage (${currentBuild.PSU.wattage}W) below recommended (${recommended}W)`});
+                    issues.push({type: 'warning', msg: `PSU wattage (${currentBuild.PSU.wattage}W) below recommended (${recommended}W for 20% headroom)`});
                 } else {
-                    issues.push({type: 'success', msg: `PSU wattage sufficient (estimated: ${power}W, PSU: ${currentBuild.PSU.wattage}W)`});
+                    issues.push({type: 'success', msg: `PSU wattage sufficient (${currentBuild.PSU.wattage}W for ${power}W system)`});
                 }
             }
 
@@ -852,7 +1413,7 @@
             const container = document.getElementById('compatibility-results');
 
             if (issues.length === 0) {
-                container.innerHTML = '<div class="compatibility"><div class="issue issue-success">✓ No compatibility issues found!</div></div>';
+                container.innerHTML = '<div class="compatibility"><div class="issue issue-success">No components selected for compatibility check</div></div>';
                 return;
             }
 
@@ -862,6 +1423,23 @@
             }).join('');
 
             container.innerHTML = `<div class="compatibility"><h2>Compatibility Results</h2>${html}</div>`;
+        }
+
+        // Database page
+        function updateStats() {
+            const stats = {};
+            components.forEach(c => {
+                stats[c.type] = (stats[c.type] || 0) + 1;
+            });
+
+            const html = Object.entries(stats).map(([type, count]) => `
+                <div class="stat-card">
+                    <div class="stat-number">${count}</div>
+                    <div class="stat-label">${type}s</div>
+                </div>
+            `).join('');
+
+            document.getElementById('stats').innerHTML = html;
         }
 
         // Initialize on load
